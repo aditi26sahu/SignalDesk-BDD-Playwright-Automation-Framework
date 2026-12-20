@@ -24,8 +24,70 @@ On Windows or macOS use `npx playwright install` for the browsers. The suite sta
 | Step through the demo | `npm run demo -- --debug` |
 | Run without browsers | `npm test -- --project=api` |
 | Check critical flows | `npm test -- --grep @smoke` |
-| Repeat the ownership race | `npm test -- --project=api --grep race --repeat-each=20` |
+| Repeat the ownership race | `npm test -- --project=api --grep @PreventDoubleAssignment --repeat-each=20` |
 | Explore tests interactively | `npm test -- --ui` |
+
+## Run by business flow
+
+Use a feature tag to run the whole workflow or a scenario tag to isolate one behavior. The original technical tags remain available for smoke tests, demos and stability checks.
+
+| Workflow | Command | Test runs |
+|---|---|---:|
+| Ownership and permissions | `npm test -- --grep @api` | 8 |
+| All UI scenarios, including recovery | `npm test -- --grep @ui` | 27 |
+| Dashboard and observer access only | `npm test -- --grep @ui --grep-invert @network` | 12 |
+| Recovery and conflicting claims | `npm test -- --grep @network` | 15 |
+
+The 15 network runs are part of the 27 UI runs. The API suite runs once, including five examples of invalid updates. Each dashboard and recovery scenario runs in Chromium, Firefox and mobile WebKit emulation. Together they produce **35 test runs**.
+
+### Try a specific scenario
+
+Watch two responders share an incident in Chromium.
+
+```bash
+npm test -- --project=chrome --grep @ClaimAndResolveIncident --headed
+```
+
+Run both ownership conflict checks, then list the maintenance retry tests without executing them.
+
+```bash
+npm test -- --grep "@PreventDoubleAssignment|@PreventOwnershipOverwrite"
+npm test -- --grep @RetryClaimAfterMaintenance --list
+```
+
+### [Incident ownership API](features/ownership.api.feature)
+
+All scenarios inherit `@api`.
+
+| Scenario | Business tag | Additional tags |
+|---|---|---|
+| `Two responders race for ownership` | `@PreventDoubleAssignment` | `@smoke` `@race` |
+| `Reject <user> attempting <action> at revision <revision>` | `@RejectInvalidIncidentUpdates` | — |
+| `Only the owner may close an incident once` | `@OnlyOwnerCanResolve` | — |
+| `A resolved incident is immutable` | `@KeepResolvedIncidentsClosed` | `@property` |
+
+### [Shared incident dashboard](features/incident.ui.feature)
+
+All scenarios inherit `@ui`.
+
+| Scenario | Business tag | Additional tags |
+|---|---|---|
+| `Two sessions see the same resolution` | `@ClaimAndResolveIncident` | `@demo` `@smoke` |
+| `Observers can review the incident on a narrow screen` | `@ObserverReadOnlyAccess` | — |
+| `Restore the observer preference` | `@RememberObserverRole` | `@state` |
+| `Check the open dashboard for accessibility violations` | `@AccessibleIncidentDashboard` | `@a11y` |
+
+### [Recovery from network failures and outdated data](features/resilience.ui.feature)
+
+All scenarios inherit `@ui` `@network`.
+
+| Scenario | Business tag | Additional tags |
+|---|---|---|
+| `Recover after missing a remote claim` | `@SyncOwnerAfterReconnect` | — |
+| `A stale claim cannot overwrite another responder` | `@PreventOwnershipOverwrite` | — |
+| `A delayed poll cannot block a claim` | `@ClaimDuringSlowRefresh` | `@delay` |
+| `Preview a resolved incident without changing the API` | `@PreviewResolvedIncident` | `@mock` |
+| `Retry after temporary maintenance` | `@RetryClaimAfterMaintenance` | `@mock` |
 
 ## Architecture
 
@@ -54,8 +116,8 @@ Open the HTML report, select the failing step, then compare the network response
 
 | Run | What to observe |
 | --- | --- |
-| `npm test -- --grep @mock` | Intercept the exact room endpoint. A synthetic resolved timeline leaves the API open. A separate test inspects the actor and JSON command, returns 503 once and forwards the retry to the real server. |
-| `npm test -- --grep @state` | Capture localStorage with context.storageState() and restore the observer selection in a fresh browser context. The state stays in memory. This simulator uses a role preference, not a login token. |
+| `npm test -- --grep "@PreviewResolvedIncident|@RetryClaimAfterMaintenance"` | Intercept the exact room endpoint. A synthetic resolved timeline leaves the API open. A separate test inspects the actor and JSON command, returns 503 once and forwards the retry to the real server. |
+| `npm test -- --grep @RememberObserverRole` | Capture localStorage with context.storageState() and restore the observer selection in a fresh browser context. The state stays in memory. This simulator uses a role preference, not a login token. |
 | `npm run parallel` | Run 35 checks with four workers. Each test owns a disposable server room. The standard command uses three workers. |
 | `npm run stability` | Repeat three timing-sensitive Chromium tests five times each with retries disabled. |
 | `npm run rerun` | Rerun failures from the last execution before starting another suite. |
@@ -69,7 +131,7 @@ Open the HTML report, select the failing step, then compare the network response
 
 ## From Gherkin to Playwright
 
-Start in features/incident.ui.feature. Follow the @demo scenario through steps/ui.ts into pages/IncidentPage.ts and pages/Timeline.ts. Locators live in page objects. The feature describes what responders see. Step definitions coordinate the actors and check outcomes. API-only steps use the Drill client without opening a browser.
+Start in features/incident.ui.feature. Follow the `@ClaimAndResolveIncident` scenario through steps/ui.ts into pages/IncidentPage.ts and pages/Timeline.ts. Locators live in page objects. The feature describes what responders see. Step definitions coordinate the actors and check outcomes. API-only steps use the Drill client without opening a browser.
 
 The Scenario Outline in features/ownership.api.feature turns five Examples rows into five independent cases. Add a row to cover another rejected transition. Use steps/network.ts for fault injection. Each scenario gets its own fixture state, including captured requests and optional second sessions.
 

@@ -1,0 +1,86 @@
+<testsuites id="" name="" tests="35" failures="0" skipped="0" errors="0" time="38.580113000000004">
+<testsuite name="features/ownership.api.feature.spec.js" timestamp="2026-12-20T06:52:48.377Z" hostname="api" tests="8" failures="0" skipped="0" time="5.688" errors="0">
+<testcase name="Incident ownership API › Two responders race for ownership" classname="features/ownership.api.feature.spec.js" time="1.621">
+</testcase>
+<testcase name="Incident ownership API › Reject &lt;user&gt; attempting &lt;action&gt; at revision &lt;revision&gt; › Reject Unknown attempting claim at revision 0" classname="features/ownership.api.feature.spec.js" time="0.748">
+</testcase>
+<testcase name="Incident ownership API › Reject &lt;user&gt; attempting &lt;action&gt; at revision &lt;revision&gt; › Reject Observer attempting claim at revision 0" classname="features/ownership.api.feature.spec.js" time="1.215">
+</testcase>
+<testcase name="Incident ownership API › Reject &lt;user&gt; attempting &lt;action&gt; at revision &lt;revision&gt; › Reject Mira attempting resolve at revision 0" classname="features/ownership.api.feature.spec.js" time="0.787">
+</testcase>
+<testcase name="Incident ownership API › Reject &lt;user&gt; attempting &lt;action&gt; at revision &lt;revision&gt; › Reject Dev attempting erase at revision 0" classname="features/ownership.api.feature.spec.js" time="0.093">
+</testcase>
+<testcase name="Incident ownership API › Reject &lt;user&gt; attempting &lt;action&gt; at revision &lt;revision&gt; › Reject Dev attempting claim at revision 5" classname="features/ownership.api.feature.spec.js" time="0.108">
+</testcase>
+<testcase name="Incident ownership API › Only the owner may close an incident once" classname="features/ownership.api.feature.spec.js" time="0.179">
+</testcase>
+<testcase name="Incident ownership API › A resolved incident is immutable" classname="features/ownership.api.feature.spec.js" time="0.937">
+</testcase>
+</testsuite>
+<testsuite name="features/incident.ui.feature.spec.js" timestamp="2026-12-20T06:52:48.377Z" hostname="chrome" tests="4" failures="0" skipped="0" time="9.358" errors="0">
+<testcase name="Shared incident dashboard › Two sessions see the same resolution" classname="features/incident.ui.feature.spec.js" time="3.256">
+</testcase>
+<testcase name="Shared incident dashboard › Observers can review the incident on a narrow screen" classname="features/incident.ui.feature.spec.js" time="1.389">
+</testcase>
+<testcase name="Shared incident dashboard › Restore the observer preference" classname="features/incident.ui.feature.spec.js" time="1.867">
+</testcase>
+<testcase name="Shared incident dashboard › Check the open dashboard for accessibility violations" classname="features/incident.ui.feature.spec.js" time="2.846">
+</testcase>
+</testsuite>
+<testsuite name="features/resilience.ui.feature.spec.js" timestamp="2026-12-20T06:52:48.377Z" hostname="chrome" tests="5" failures="0" skipped="0" time="7.954" errors="0">
+<testcase name="Recovery from network failures and outdated data › Recover after missing a remote claim" classname="features/resilience.ui.feature.spec.js" time="2.717">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › A stale claim cannot overwrite another responder" classname="features/resilience.ui.feature.spec.js" time="1.483">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › A delayed poll cannot block a claim" classname="features/resilience.ui.feature.spec.js" time="1.755">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › Preview a resolved incident without changing the API" classname="features/resilience.ui.feature.spec.js" time="0.603">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › Retry after temporary maintenance" classname="features/resilience.ui.feature.spec.js" time="1.396">
+</testcase>
+</testsuite>
+<testsuite name="features/incident.ui.feature.spec.js" timestamp="2026-12-20T06:52:48.377Z" hostname="firefox" tests="4" failures="0" skipped="0" time="28.037" errors="0">
+<testcase name="Shared incident dashboard › Two sessions see the same resolution" classname="features/incident.ui.feature.spec.js" time="9.53">
+</testcase>
+<testcase name="Shared incident dashboard › Observers can review the incident on a narrow screen" classname="features/incident.ui.feature.spec.js" time="2.533">
+</testcase>
+<testcase name="Shared incident dashboard › Restore the observer preference" classname="features/incident.ui.feature.spec.js" time="9.61">
+</testcase>
+<testcase name="Shared incident dashboard › Check the open dashboard for accessibility violations" classname="features/incident.ui.feature.spec.js" time="6.364">
+</testcase>
+</testsuite>
+<testsuite name="features/resilience.ui.feature.spec.js" timestamp="2026-12-20T06:52:48.377Z" hostname="firefox" tests="5" failures="0" skipped="0" time="10.494" errors="0">
+<testcase name="Recovery from network failures and outdated data › Recover after missing a remote claim" classname="features/resilience.ui.feature.spec.js" time="2.546">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › A stale claim cannot overwrite another responder" classname="features/resilience.ui.feature.spec.js" time="1.757">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › A delayed poll cannot block a claim" classname="features/resilience.ui.feature.spec.js" time="1.804">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › Preview a resolved incident without changing the API" classname="features/resilience.ui.feature.spec.js" time="1.039">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › Retry after temporary maintenance" classname="features/resilience.ui.feature.spec.js" time="3.348">
+</testcase>
+</testsuite>
+<testsuite name="features/incident.ui.feature.spec.js" timestamp="2026-12-20T06:52:48.377Z" hostname="mobile" tests="4" failures="0" skipped="0" time="21.005" errors="0">
+<testcase name="Shared incident dashboard › Two sessions see the same resolution" classname="features/incident.ui.feature.spec.js" time="6.102">
+</testcase>
+<testcase name="Shared incident dashboard › Observers can review the incident on a narrow screen" classname="features/incident.ui.feature.spec.js" time="3.474">
+</testcase>
+<testcase name="Shared incident dashboard › Restore the observer preference" classname="features/incident.ui.feature.spec.js" time="5.986">
+</testcase>
+<testcase name="Shared incident dashboard › Check the open dashboard for accessibility violations" classname="features/incident.ui.feature.spec.js" time="5.443">
+</testcase>
+</testsuite>
+<testsuite name="features/resilience.ui.feature.spec.js" timestamp="2026-12-20T06:52:48.377Z" hostname="mobile" tests="5" failures="0" skipped="0" time="13.182" errors="0">
+<testcase name="Recovery from network failures and outdated data › Recover after missing a remote claim" classname="features/resilience.ui.feature.spec.js" time="3.663">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › A stale claim cannot overwrite another responder" classname="features/resilience.ui.feature.spec.js" time="3.483">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › A delayed poll cannot block a claim" classname="features/resilience.ui.feature.spec.js" time="1.937">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › Preview a resolved incident without changing the API" classname="features/resilience.ui.feature.spec.js" time="2.018">
+</testcase>
+<testcase name="Recovery from network failures and outdated data › Retry after temporary maintenance" classname="features/resilience.ui.feature.spec.js" time="2.081">
+</testcase>
+</testsuite>
+</testsuites>

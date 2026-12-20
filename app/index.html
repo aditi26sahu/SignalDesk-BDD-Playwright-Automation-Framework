@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>SignalDesk • Incident drill</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b121b;
+      color: #eff6ff;
+      font: 17px system-ui;
+    }
+    main {
+      max-width: 940px;
+      padding: 5vw;
+      margin: auto;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    strong {
+      font-size: 23px;
+    }
+    b {
+      color: #6af5c7;
+    }
+    small,
+    output {
+      font: 14px monospace;
+      color: #a8bdd2;
+    }
+    article,
+    section {
+      padding: clamp(18px, 4vw, 36px);
+      background: #132030;
+      border: 1px solid #314356;
+      border-radius: 18px;
+      margin-top: 24px;
+    }
+    em {
+      background: #562338;
+      color: #ffd7dd;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font: bold 14px monospace;
+    }
+    h1 {
+      font-size: clamp(29px, 5vw, 50px);
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+    }
+    p,
+    li {
+      color: #c0d2e5;
+    }
+    svg {
+      width: 100%;
+      margin: 20px 0;
+    }
+    button,
+    select {
+      border: 1px solid #7189a0;
+      background: #162539;
+      color: white;
+      font: inherit;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button {
+      background: #6af5c7;
+      color: #071a1a;
+      font-weight: bold;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    li {
+      padding: 5px;
+    }
+    a {
+      color: #6af5c7;
+    }
+  </style>
+  <main>
+    <header>
+      <strong><b>∿</b> SignalDesk</strong
+      ><label
+        >On call
+        <select id="actor">
+          <option>Mira</option>
+          <option>Dev</option>
+          <option>Observer</option>
+        </select></label
+      >
+    </header>
+    <article>
+      <header>
+        <small><em>SEV 1</em> &nbsp; INC-042 / AP-SOUTH</small
+        ><output id="sync">Connecting</output>
+      </header>
+      <h1>Telemetry ingestion lag</h1>
+      <p>Satellite gateway &nbsp; / &nbsp; p95 delay above 2 s</p>
+      <svg
+        viewBox="0 0 700 94"
+        role="img"
+        aria-label="Simulated delay rises past the threshold and stays high"
+      >
+        <path stroke="#8da0b4" stroke-dasharray="5 6" d="M0 52H700" />
+        <path
+          fill="none"
+          stroke="#ff8994"
+          stroke-width="3"
+          d="M0 84L55 78 90 86 134 72 152 82 189 78 230 85 265 72 278 80 302 42 315 65 338 10 350 28 398 16 431 42 456 14 512 26 578 8 620 32 659 11 700 20"
+        />
+      </svg>
+      <footer>
+        <div><b id="state"></b> · <span id="owner"></span></div>
+        <button hidden id="command">Claim</button>
+      </footer>
+      <p role="alert" id="error"></p>
+    </article>
+    <section>
+      <header>
+        <h2>Incident timeline</h2>
+        <small id="revision"></small>
+      </header>
+      <ol id="historyList"></ol>
+      <a href="/" id="fresh">Start new drill ↗</a>
+    </section>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const url =
+      "/rooms/" + (new URLSearchParams(location.search).get("room") || "demo");
+    let current,
+      busy = false;
+    function render() {
+      if (!current) return;
+      const { state, owner, version, log } = current;
+      el("state").textContent = state;
+      el("owner").textContent = owner || "Unassigned";
+      el("revision").textContent = "REV " + version;
+      el("command").hidden =
+        el("actor").value === "Observer" ||
+        version === 2 ||
+        (version === 1 && owner !== el("actor").value);
+      el("command").textContent = version ? "Resolve" : "Claim";
+      el("historyList").replaceChildren(
+        ...log.map((event) => {
+          const li = document.createElement("li");
+          li.textContent = event.actor + " · " + event.action;
+          return li;
+        }),
+      );
+    }
+    let generation = 0;
+    async function refresh(write = false) {
+      if (busy && !write) return;
+      const ticket = ++generation;
+      busy = true;
+      if (write) el("command").disabled = true;
+      try {
+        const response = await fetch(
+          url,
+          write
+            ? {
+                method: "POST",
+                headers: { "x-actor": el("actor").value },
+                body: JSON.stringify({
+                  version: current.version,
+                  action: current.version ? "resolve" : "claim",
+                }),
+              }
+            : {},
+        );
+        if (!response.ok) {
+          if (write) el("error").textContent = await response.json();
+          throw Error();
+        }
+        const next = await response.json();
+        if (ticket !== generation) return;
+        current = next;
+        render();
+        el("sync").textContent = "Live";
+        el("command").disabled = false;
+        if (write) el("error").textContent = "";
+      } catch {
+        if (ticket !== generation) return;
+        el("command").disabled = true;
+        el("sync").textContent = "Disconnected · retrying";
+      } finally {
+        if (ticket === generation) busy = false;
+      }
+    }
+    el("actor").value = localStorage.getItem("responder") || "Mira";
+    el("actor").onchange = () => {
+      localStorage.setItem("responder", el("actor").value);
+      render();
+    };
+    el("command").onclick = () => refresh(true);
+    el("fresh").onclick = async (e) => {
+      e.preventDefault();
+      const { id } = await (await fetch("/rooms", { method: "POST" })).json();
+      location.search = "?room=" + id;
+    };
+    refresh();
+    setInterval(() => refresh(), 800);
+  </script>
+</html>

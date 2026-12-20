@@ -1,0 +1,28 @@
+{
+  "name": "signaldesk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node app/server.ts",
+    "test": "bddgen && playwright test",
+    "check": "tsc --noEmit",
+    "demo": "bddgen && playwright test --project=chrome --grep @demo --headed",
+    "report": "playwright show-report",
+    "parallel": "bddgen && playwright test --workers=4",
+    "stability": "bddgen && playwright test --project=chrome --grep \"@delay|@mock\" --repeat-each=5 --retries=0",
+    "rerun": "bddgen && playwright test --last-failed",
+    "generate": "bddgen",
+    "smoke": "bddgen && playwright test --grep @smoke"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.56.1",
+    "@types/node": "24.10.0",
+    "fast-check": "4.3.0",
+    "playwright-bdd": "^8.4.2",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "zod": "4.1.12"
+  }
+}

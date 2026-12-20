@@ -14,7 +14,7 @@ Feature: Recovery from network failures and outdated data
     When Dev claims just before Mira's submission reaches the server
     Then Mira sees a conflict and only Dev's claim is recorded
 
-  @ClaimDuringSlowRefresh
+  @ClaimDuringSlowRefresh @delay
   Scenario: A delayed poll cannot block a claim
     Given "Mira" opens the dashboard
     When Mira claims while a poll is in flight

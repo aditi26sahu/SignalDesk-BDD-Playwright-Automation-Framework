@@ -3,7 +3,7 @@ Feature: Incident ownership API
   Background:
     Given an open incident with no events
 
-  @PreventDoubleAssignment @smoke 
+  @PreventDoubleAssignment @smoke @Race
   Scenario: Two responders race for ownership
     When Mira and Dev claim the same revision concurrently
     Then exactly one responder wins and the other receives a conflict

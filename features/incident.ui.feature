@@ -14,13 +14,13 @@ Feature: Shared incident dashboard
     Given "Observer" opens the dashboard
     Then all content fits the viewport with no write controls
 
-  @RememberObserverRole
+  @RememberObserverRole @state
   Scenario: Restore the observer preference
     Given "Observer" opens the dashboard
     When a fresh context restores the saved browser state
     Then the restored dashboard is read only for the observer
 
-  @AccessibleIncidentDashboard
+  @AccessibleIncidentDashboard @a11y
   Scenario: Check the open dashboard for accessibility violations
     Given "Mira" opens the dashboard
     Then axe reports no violations
